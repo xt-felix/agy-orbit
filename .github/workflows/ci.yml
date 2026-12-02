@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  typecheck-and-build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile || pnpm install
+
+      - name: Typecheck & Build monorepo
+        run: pnpm typecheck && pnpm build
+
+      - name: Build macOS Orbit.app & DMG
+        run: bash packages/macos/scripts/build-macos.sh --skip-web-build
+
+      - name: Verify Orbit.app signature & DMG integrity
+        run: |
+          codesign --verify --deep --strict dist/macos/Orbit.app
+          hdiutil verify dist/macos/Orbit-macOS-arm64.dmg

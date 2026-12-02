@@ -1,0 +1,21 @@
+{
+  "name": "agy-web-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local web client for Google Antigravity CLI (agy) powered by Agent Client Protocol (ACP)",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n server,web -c cyan,magenta \"pnpm --filter @agy-client/server dev\" \"pnpm --filter @agy-client/web dev\"",
+    "build": "pnpm --filter @agy-client/shared build && pnpm --filter @agy-client/server build && pnpm --filter @agy-client/web build",
+    "build:mac": "bash packages/macos/scripts/build-macos.sh",
+    "install:mac": "bash packages/macos/scripts/build-macos.sh --install",
+    "start": "pnpm --filter @agy-client/server start",
+    "typecheck": "pnpm --filter @agy-client/shared build && pnpm -r typecheck",
+    "test:smoke": "node scripts/qa/run-all.mjs --smoke",
+    "test:qa": "node scripts/qa/run-all.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.2"
+  }
+}
